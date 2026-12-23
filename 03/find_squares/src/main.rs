@@ -8,9 +8,9 @@ fn is_square(grid: &[String], x: usize, y: usize, size: usize) -> bool {
         && grid[y].as_bytes()[x + size] == b'#'
         && grid[y + size].as_bytes()[x + size] == b'#'
     {
-        return True;
+        return true;
     }
-    False
+    false
 }
 
 fn is_rotated_square(
@@ -18,15 +18,15 @@ fn is_rotated_square(
     c1: (i32, i32),
     c2: (i32, i32),
     perp: (i32, i32),
-) -> usize {
+) -> bool {
     if set.contains(&c1)
         && set.contains(&c2)
         && set.contains(&(c1.0 + perp.0, c1.1 + perp.1))
         && set.contains(&(c2.0 + perp.0, c2.1 + perp.1))
     {
-        return True;
+        return true;
     }
-    False
+    false
 }
 
 fn main() -> io::Result<()> {
@@ -41,15 +41,17 @@ fn main() -> io::Result<()> {
     }
 
     let height = grid.len();
-    let length = grid[0].len();
+    let width = grid[0].len();
 
     // Part 1
     let mut square_count: usize = 0;
     for y in 0..height {
         for x in 0..width {
-            let smallest_size = (height - y).min(length - x);
+            let smallest_size = (height - y).min(width - x);
             for size in 1..smallest_size {
-                square_count += check_square(&grid, x, y, size);
+                if is_square(&grid, x, y, size){
+                    square_count += 1;
+                }
             }
         }
     }
@@ -78,7 +80,9 @@ fn main() -> io::Result<()> {
                 continue;
             }
             let perp = (-(y2 - y1), x2 - x1);
-            rotated_square_count += check_rotated_square(&set, (x1, y1), (x2, y2), perp);
+            if is_rotated_square(&set, (x1, y1), (x2, y2), perp) {
+                rotated_square_count += 1
+            }
         }
     }
 
